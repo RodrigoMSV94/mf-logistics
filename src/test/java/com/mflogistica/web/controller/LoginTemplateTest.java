@@ -22,7 +22,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-@WebMvcTest(AuthController.class)
+@WebMvcTest(value = AuthController.class,
+        properties = "app.security.crypto.aes-key=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
 @Import(SecurityConfig.class)
 class LoginTemplateTest {
 
@@ -42,7 +43,11 @@ class LoginTemplateTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Nombre de usuario")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "id=\"username\" name=\"username\" type=\"text\"")))
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("placeholder=\"mfadmin\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("placeholder=\"usuario\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("placeholder=\"••••••••••••\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"togglePassword\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("aria-label=\"Mostrar contraseña\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("visibility_off")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("type=\"email\""))));
     }
@@ -68,7 +73,12 @@ class LoginTemplateTest {
     void shouldRenderPasswordSettingsForAdministrator() throws Exception {
         mockMvc.perform(get("/dashboard/seguridad"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(org.hamcrest.Matchers.containsString("Cambiar contraseña")));
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Cambiar contraseña")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("MF ADMIN · SEGURIDAD")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/admin/usuarios\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/dashboard/facturas\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString(">mfadmin</b>")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Material+Symbols")));
     }
 
     @Test

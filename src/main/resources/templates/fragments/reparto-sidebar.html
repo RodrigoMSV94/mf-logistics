@@ -1,0 +1,40 @@
+<aside th:fragment="repartoSidebar(active)" id="repartoSidebar"
+       class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-black/[.04] bg-[#f9f6f2] p-6 transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 lg:p-8">
+    <a th:href="@{/reparto}" class="flex items-center gap-3">
+        <img th:src="@{/images/mf-logo-transparent.png}" alt="MF Logística" class="h-12 w-12 object-contain">
+        <b class="text-xl">MF REPARTO</b>
+    </a>
+    <nav class="mt-10 min-h-0 flex-1 space-y-1 overflow-y-auto text-sm text-[#555]" aria-label="Menú de reparto">
+        <a th:href="@{/reparto}"
+           th:attr="aria-current=${active == 'inicio' ? 'page' : null}"
+           th:class="${active == 'inicio' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">payments</span>Mis ganancias
+        </a>
+        <a th:href="@{/reparto/reporte-diario}"
+           th:attr="aria-current=${active == 'reporte' ? 'page' : null}"
+           th:class="${active == 'reporte' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">assignment</span>Reporte diario
+        </a>
+        <a th:href="@{/reparto/solicitar-paquete}"
+           th:attr="aria-current=${active == 'solicitar' ? 'page' : null}"
+           th:class="${active == 'solicitar' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">add_box</span>Solicitar paquete
+        </a>
+        <a th:href="@{/reparto/entregas}"
+           th:attr="aria-current=${active == 'entregas' ? 'page' : null}"
+           th:class="${active == 'entregas' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">payments</span>Mis entregas
+        </a>
+        <a th:href="@{/reparto/solicitudes}"
+           th:attr="aria-current=${active == 'solicitudes' ? 'page' : null}"
+           th:class="${active == 'solicitudes' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">history</span>Historial de solicitudes
+        </a>
+    </nav>
+    <a th:href="@{/reparto/seguridad}" class="mt-4 flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-bold hover:bg-[#f1ede8]">
+        <span class="material-symbols-outlined">lock</span>Seguridad
+    </a>
+    <div class="mt-4 truncate rounded-xl bg-[#f1ede8] p-4 text-sm">
+        <b th:text="${currentUsername}">Usuario</b>
+    </div>
+</aside>

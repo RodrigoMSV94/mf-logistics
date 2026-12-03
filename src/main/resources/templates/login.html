@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/responsive.css}">
     <title>Acceso interno | MF Logística</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -41,19 +42,21 @@
         <div>
             <div class="mb-2 flex justify-between"><label for="username" class="font-bold">Nombre de usuario</label><span class="text-sm text-[#777]">Requerido</span></div>
             <div class="relative"><span class="material-symbols-outlined absolute left-4 top-3 text-[#888]">badge</span><input
-                    id="username" name="username" type="text" autocomplete="username" required placeholder="mfadmin"
+                    id="username" name="username" type="text" autocomplete="username" required placeholder="usuario"
                     class="w-full rounded-xl bg-[#f5f1ec] py-3 pl-12 pr-4 outline-none ring-[#222] focus:ring-2"></div>
         </div>
         <div>
             <div class="mb-2 flex justify-between"><label for="password" class="font-bold">Contraseña</label><span
                     class="text-sm font-semibold text-[#ec5b88]">¿Olvidó su clave?</span></div>
-            <div class="relative"><span
-                    class="material-symbols-outlined absolute left-4 top-3 text-[#888]">lock</span><input id="password"
-                                                                                                          name="password"
-                                                                                                          type="password"
-                                                                                                          required
-                                                                                                          placeholder="••••••••••••"
-                                                                                                          class="w-full rounded-xl bg-[#f5f1ec] py-3 pl-12 pr-4 outline-none ring-[#222] focus:ring-2">
+            <div class="relative">
+                <span class="material-symbols-outlined absolute left-4 top-3 text-[#888]" aria-hidden="true">lock</span>
+                <input id="password" name="password" type="password" autocomplete="current-password" required
+                       placeholder="••••••••••••"
+                       class="w-full rounded-xl bg-[#f5f1ec] py-3 pl-12 pr-12 outline-none ring-[#222] focus:ring-2">
+                <button id="togglePassword" type="button" aria-label="Mostrar contraseña" aria-pressed="false"
+                        class="absolute inset-y-0 right-0 grid w-12 place-items-center rounded-r-xl text-[#666] hover:text-[#222] focus:outline-none focus:ring-2 focus:ring-inset focus:ring-black">
+                    <span id="togglePasswordIcon" class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                </button>
             </div>
         </div>
         <button type="submit"
@@ -69,5 +72,18 @@
 <footer class="mt-7 text-center text-sm text-[#777]">• MF Logística Internacional S.L. <span class="mx-2 sm:mx-5">•</span>
     Terminal de Control Central
 </footer>
+<script>
+    const passwordInput = document.getElementById('password');
+    const togglePassword = document.getElementById('togglePassword');
+    const togglePasswordIcon = document.getElementById('togglePasswordIcon');
+
+    togglePassword.addEventListener('click', () => {
+        const isVisible = passwordInput.type === 'text';
+        passwordInput.type = isVisible ? 'password' : 'text';
+        togglePassword.setAttribute('aria-pressed', String(!isVisible));
+        togglePassword.setAttribute('aria-label', isVisible ? 'Mostrar contraseña' : 'Ocultar contraseña');
+        togglePasswordIcon.textContent = isVisible ? 'visibility' : 'visibility_off';
+    });
+</script>
 </body>
 </html>

@@ -34,6 +34,7 @@ services:
       APP_ADMIN_USERNAME: ${APP_ADMIN_USERNAME:-mfadmin}
       APP_ADMIN_PASSWORD: ${APP_ADMIN_PASSWORD:?Configura APP_ADMIN_PASSWORD en el archivo .env}
       APP_ADMIN_FULL_NAME: ${APP_ADMIN_FULL_NAME:-Administradora}
+      APP_CRYPTO_AES_KEY: ${APP_CRYPTO_AES_KEY:?Genera una clave AES-256 Base64 y configúrala en el archivo .env}
       APP_LOCAL_DATA_RESET_ENABLED: "false"
 
 volumes:

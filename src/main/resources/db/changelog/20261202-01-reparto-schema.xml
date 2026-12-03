@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd">
+    <changeSet id="20261202-01-extend-users-for-logistics" author="copilot">
+        <addColumn tableName="users">
+            <column name="first_names" type="varchar(120)"/>
+            <column name="surnames" type="varchar(120)"/>
+            <column name="document_type" type="varchar(20)"/>
+            <column name="document_number" type="varchar(30)"/>
+            <column name="status" type="varchar(20)" defaultValue="ACTIVO">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addUniqueConstraint tableName="users" columnNames="document_number"
+                             constraintName="uk_users_document_number"/>
+        <sql>
+            UPDATE users SET role = 'ADMIN' WHERE role = 'ROLE_ADMIN';
+            ALTER TABLE users ADD CONSTRAINT ck_users_document_type
+                CHECK (document_type IS NULL OR document_type IN ('DNI', 'NIE', 'PASAPORTE'));
+            ALTER TABLE users ADD CONSTRAINT ck_users_status
+                CHECK (status IN ('ACTIVO', 'INACTIVO'));
+            ALTER TABLE users ADD CONSTRAINT ck_users_role
+                CHECK (role IN ('ADMIN', 'CONDUCTOR', 'ANDARIN'));
+        </sql>
+    </changeSet>
+
+    <changeSet id="20261202-02-create-companies-and-rates" author="copilot">
+        <createTable tableName="empresas">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_empresas"/>
+            </column>
+            <column name="nombre" type="varchar(150)">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_empresas_nombre"/>
+            </column>
+            <column name="activa" type="boolean" defaultValueBoolean="true">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <createTable tableName="tarifas_empresa">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_tarifas_empresa"/>
+            </column>
+            <column name="empresa_id" type="bigint">
+                <constraints nullable="false" unique="true" uniqueConstraintName="uk_tarifas_empresa_empresa"/>
+            </column>
+            <column name="ingreso_a_puerta" type="numeric(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ingreso_pudo" type="numeric(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="ingreso_doble_a" type="numeric(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pago_conductor_a_puerta" type="numeric(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pago_conductor_pudo" type="numeric(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pago_conductor_doble_a" type="numeric(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pago_andarin_a_puerta" type="numeric(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pago_andarin_pudo" type="numeric(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="pago_andarin_doble_a" type="numeric(10, 2)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="tarifas_empresa" baseColumnNames="empresa_id"
+                                 referencedTableName="empresas" referencedColumnNames="id"
+                                 constraintName="fk_tarifas_empresa_empresa"/>
+        <sql>
+            ALTER TABLE tarifas_empresa ADD CONSTRAINT ck_tarifas_empresa_no_negativas CHECK (
+                ingreso_a_puerta >= 0 AND ingreso_pudo >= 0 AND ingreso_doble_a >= 0
+                AND pago_conductor_a_puerta >= 0 AND pago_conductor_pudo >= 0
+                AND pago_conductor_doble_a >= 0 AND pago_andarin_a_puerta >= 0
+                AND pago_andarin_pudo >= 0 AND pago_andarin_doble_a >= 0
+            );
+        </sql>
+    </changeSet>
+
+    <changeSet id="20261202-03-create-daily-reconciliation-tables" author="copilot">
+        <createTable tableName="cargas_diarias_admin">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_cargas_diarias_admin"/>
+            </column>
+            <column name="fecha" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="empresa_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cantidad_a_puerta" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cantidad_pudo" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cantidad_doble_a" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tarifa_ingreso_a_puerta" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_ingreso_pudo" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_ingreso_doble_a" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_pago_conductor_a_puerta" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_pago_conductor_pudo" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_pago_conductor_doble_a" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_pago_andarin_a_puerta" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_pago_andarin_pudo" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_pago_andarin_doble_a" type="numeric(10, 2)"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="cargas_diarias_admin" columnNames="fecha,empresa_id"
+                             constraintName="uk_carga_diaria_fecha_empresa"/>
+        <addForeignKeyConstraint baseTableName="cargas_diarias_admin" baseColumnNames="empresa_id"
+                                 referencedTableName="empresas" referencedColumnNames="id"
+                                 constraintName="fk_carga_diaria_empresa"/>
+        <createIndex tableName="cargas_diarias_admin" indexName="idx_carga_diaria_fecha">
+            <column name="fecha"/>
+        </createIndex>
+        <sql>
+            ALTER TABLE cargas_diarias_admin ADD CONSTRAINT ck_carga_diaria_cantidades_no_negativas CHECK (
+                cantidad_a_puerta >= 0 AND cantidad_pudo >= 0 AND cantidad_doble_a >= 0
+            );
+            ALTER TABLE cargas_diarias_admin ADD CONSTRAINT ck_carga_diaria_tarifas_no_negativas CHECK (
+                tarifa_ingreso_a_puerta >= 0 AND tarifa_ingreso_pudo >= 0 AND tarifa_ingreso_doble_a >= 0
+                AND tarifa_pago_conductor_a_puerta >= 0 AND tarifa_pago_conductor_pudo >= 0
+                AND tarifa_pago_conductor_doble_a >= 0 AND tarifa_pago_andarin_a_puerta >= 0
+                AND tarifa_pago_andarin_pudo >= 0 AND tarifa_pago_andarin_doble_a >= 0
+            );
+        </sql>
+
+        <createTable tableName="registros_entrega_diaria">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_registros_entrega_diaria"/>
+            </column>
+            <column name="fecha" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="usuario_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="empresa_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="rol_tarifa_aplicada" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cantidad_a_puerta" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cantidad_pudo" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cantidad_doble_a" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="cantidad_incidencias" type="integer" defaultValueNumeric="0">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tarifa_ingreso_a_puerta" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_ingreso_pudo" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_ingreso_doble_a" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_pago_a_puerta" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_pago_pudo" type="numeric(10, 2)"><constraints nullable="false"/></column>
+            <column name="tarifa_pago_doble_a" type="numeric(10, 2)"><constraints nullable="false"/></column>
+        </createTable>
+        <addUniqueConstraint tableName="registros_entrega_diaria" columnNames="fecha,usuario_id,empresa_id"
+                             constraintName="uk_entrega_fecha_usuario_empresa"/>
+        <addForeignKeyConstraint baseTableName="registros_entrega_diaria" baseColumnNames="usuario_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_entrega_usuario"/>
+        <addForeignKeyConstraint baseTableName="registros_entrega_diaria" baseColumnNames="empresa_id"
+                                 referencedTableName="empresas" referencedColumnNames="id"
+                                 constraintName="fk_entrega_empresa"/>
+        <createIndex tableName="registros_entrega_diaria" indexName="idx_entrega_fecha_empresa">
+            <column name="fecha"/>
+            <column name="empresa_id"/>
+        </createIndex>
+        <createIndex tableName="registros_entrega_diaria" indexName="idx_entrega_usuario_fecha">
+            <column name="usuario_id"/>
+            <column name="fecha"/>
+        </createIndex>
+        <sql>
+            ALTER TABLE registros_entrega_diaria ADD CONSTRAINT ck_entrega_rol_tarifa
+                CHECK (rol_tarifa_aplicada IN ('CONDUCTOR', 'ANDARIN'));
+            ALTER TABLE registros_entrega_diaria ADD CONSTRAINT ck_entrega_cantidades_no_negativas CHECK (
+                cantidad_a_puerta >= 0 AND cantidad_pudo >= 0 AND cantidad_doble_a >= 0
+                AND cantidad_incidencias >= 0
+            );
+            ALTER TABLE registros_entrega_diaria ADD CONSTRAINT ck_entrega_tarifas_no_negativas CHECK (
+                tarifa_ingreso_a_puerta >= 0 AND tarifa_ingreso_pudo >= 0 AND tarifa_ingreso_doble_a >= 0
+                AND tarifa_pago_a_puerta >= 0 AND tarifa_pago_pudo >= 0 AND tarifa_pago_doble_a >= 0
+            );
+        </sql>
+    </changeSet>
+
+    <changeSet id="20261202-04-create-extra-package-requests" author="copilot">
+        <createTable tableName="solicitudes_paquete_extra">
+            <column name="id" type="bigint" autoIncrement="true">
+                <constraints primaryKey="true" nullable="false" primaryKeyName="pk_solicitudes_paquete_extra"/>
+            </column>
+            <column name="fecha" type="date">
+                <constraints nullable="false"/>
+            </column>
+            <column name="usuario_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="empresa_id" type="bigint">
+                <constraints nullable="false"/>
+            </column>
+            <column name="tipo_paquete" type="varchar(20)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="observacion" type="varchar(1000)"/>
+            <column name="foto" type="bytea">
+                <constraints nullable="false"/>
+            </column>
+            <column name="content_type" type="varchar(100)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="nombre_archivo" type="varchar(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="estado" type="varchar(20)" defaultValue="PENDIENTE">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fecha_revision" type="timestamp with time zone"/>
+            <column name="revisado_por_id" type="bigint"/>
+        </createTable>
+        <addForeignKeyConstraint baseTableName="solicitudes_paquete_extra" baseColumnNames="usuario_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_solicitud_extra_usuario"/>
+        <addForeignKeyConstraint baseTableName="solicitudes_paquete_extra" baseColumnNames="empresa_id"
+                                 referencedTableName="empresas" referencedColumnNames="id"
+                                 constraintName="fk_solicitud_extra_empresa"/>
+        <addForeignKeyConstraint baseTableName="solicitudes_paquete_extra" baseColumnNames="revisado_por_id"
+                                 referencedTableName="users" referencedColumnNames="id"
+                                 constraintName="fk_solicitud_extra_revisor"/>
+        <createIndex tableName="solicitudes_paquete_extra" indexName="idx_solicitud_extra_estado_fecha">
+            <column name="estado"/>
+            <column name="fecha"/>
+        </createIndex>
+        <sql>
+            ALTER TABLE solicitudes_paquete_extra ADD CONSTRAINT ck_solicitud_extra_tipo_paquete
+                CHECK (tipo_paquete IN ('A_PUERTA', 'PUDO', 'DOBLE_A'));
+            ALTER TABLE solicitudes_paquete_extra ADD CONSTRAINT ck_solicitud_extra_estado
+                CHECK (estado IN ('PENDIENTE', 'APROBADA', 'RECHAZADA'));
+        </sql>
+    </changeSet>
+</databaseChangeLog>
