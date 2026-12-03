@@ -77,6 +77,19 @@ Para crear una entrega local con base PostgreSQL persistente y actualizaciones s
 mvn test
 ```
 
+Configura previamente las variables obligatorias de conexión y administrador. Puedes copiar `src/main/resources/application-local.example.yml` a `application-local.yml` en la raíz y activar el perfil `local`; el archivo de la raíz está ignorado por Git y queda fuera del artefacto. La plantilla solo usa referencias a variables de entorno: no guardes contraseñas en archivos versionados.
+
+Para crear una entrega local con base PostgreSQL persistente y actualizaciones sin borrar datos, consulta:
+
+- [INSTALACION-WINDOWS.md](INSTALACION-WINDOWS.md)
+- [INSTALACION-MAC.md](INSTALACION-MAC.md)
+
+## Pruebas
+
+```powershell
+mvn test
+```
+
 ## Docker (Render)
 
 ```powershell
