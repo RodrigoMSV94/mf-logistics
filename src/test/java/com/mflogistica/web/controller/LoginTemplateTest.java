@@ -41,6 +41,7 @@ class LoginTemplateTest {
         mockMvc.perform(get("/login"))
                 .andExpect(status().isOk())
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Nombre de usuario")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/images/favicon.svg\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(
                         "id=\"username\" name=\"username\" type=\"text\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("placeholder=\"usuario\"")))
@@ -50,6 +51,14 @@ class LoginTemplateTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("visibility_off")))
                 .andExpect(content().string(org.hamcrest.Matchers.not(
                         org.hamcrest.Matchers.containsString("type=\"email\""))));
+    }
+
+    @Test
+    void shouldServeFaviconWithoutAuthentication() throws Exception {
+        mockMvc.perform(get("/images/favicon.svg"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentTypeCompatibleWith("image/svg+xml"))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("<svg")));
     }
 
     @Test
