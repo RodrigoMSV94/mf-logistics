@@ -37,11 +37,14 @@ Configura las variables como secretos/valores del servicio, no en el código:
 | `APP_ADMIN_USERNAME` | Usuario administrador único |
 | `APP_ADMIN_PASSWORD` | Contraseña aleatoria, única y de al menos 16 caracteres |
 | `APP_ADMIN_FULL_NAME` | Nombre que se mostrará para la cuenta |
+| `APP_CRYPTO_AES_KEY` | Clave aleatoria de 32 bytes codificada en Base64; conservarla respaldada y estable |
 | `APP_LOCAL_DATA_RESET_ENABLED` | `false` |
 
 Render proporciona `PORT`; la aplicación ya lo utiliza y no hace falta definirlo manualmente. Copia el host, base, usuario y contraseña del panel de Neon. No pegues la URL de conexión completa en una variable de contraseña ni publiques credenciales en tickets o capturas.
 
 `DataInitializer` crea el usuario administrador únicamente si no existe; no actualiza la contraseña de un usuario existente al cambiar la variable. No asumas que basta con cambiar `APP_ADMIN_PASSWORD` para rotar una contraseña ya creada.
+
+Genera `APP_CRYPTO_AES_KEY` una sola vez (32 bytes aleatorios, Base64), configúrala como secreto privado en Render y guarda una copia de recuperación bajo acceso restringido. No la cambies al desplegar versiones nuevas: es necesaria para autenticar y mostrar contraseñas cifradas.
 
 Después de iniciar sesión puedes cambiarla desde **Seguridad**. Se exige la contraseña actual, una nueva de al menos 16 caracteres y confirmación; al guardarla se invalida la sesión actual. El perfil `prod` confía en los encabezados HTTPS de Render para que Spring pueda reconocer la conexión protegida. Mantén el servicio detrás del proxy TLS de Render, usa siempre la URL `https://` y no publiques el contenedor directamente.
 

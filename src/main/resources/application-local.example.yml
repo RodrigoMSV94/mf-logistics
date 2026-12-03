@@ -13,6 +13,8 @@ app:
   local-data-reset:
     enabled: ${APP_LOCAL_DATA_RESET_ENABLED:false}
   security:
+    crypto:
+      aes-key: ${APP_CRYPTO_AES_KEY}
     admin:
       username: ${APP_ADMIN_USERNAME}
       password: ${APP_ADMIN_PASSWORD}

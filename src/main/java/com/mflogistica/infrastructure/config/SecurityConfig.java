@@ -1,6 +1,8 @@
 package com.mflogistica.infrastructure.config;
 
 import com.mflogistica.application.port.UserRepositoryPort;
+import com.mflogistica.infrastructure.security.AesGcmPasswordEncoder;
+import com.mflogistica.infrastructure.security.CryptoService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -11,10 +13,10 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.util.List;
 
@@ -26,11 +28,13 @@ public class SecurityConfig {
         http
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/", "/login", "/error", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/admin/**", "/evidencias/imagen/**").hasRole("ADMIN")
+                        .requestMatchers("/reparto/**").hasAnyRole("CONDUCTOR", "ANDARIN")
                         .requestMatchers("/dashboard/**").hasRole("ADMIN")
                         .anyRequest().authenticated())
                 .formLogin(form -> form
                         .loginPage("/login")
-                        .defaultSuccessUrl("/dashboard/facturas", true)
+                        .defaultSuccessUrl("/inicio", true)
                         .failureUrl("/login?error")
                         .permitAll())
                 .logout(logout -> logout
@@ -55,7 +59,8 @@ public class SecurityConfig {
         return username -> userRepositoryPort.findByUsername(username)
                 .map(user -> User.withUsername(user.username())
                         .password(user.password())
-                        .authorities(List.of(new SimpleGrantedAuthority(user.role())))
+                        .authorities(List.of(new SimpleGrantedAuthority(authorityFor(user.role()))))
+                        .disabled("INACTIVO".equals(user.status()))
                         .build())
                 .orElseThrow(() -> new UsernameNotFoundException("Usuario no encontrado"));
     }
@@ -70,7 +75,19 @@ public class SecurityConfig {
     }
 
     @Bean
-    public PasswordEncoder passwordEncoder() {
-        return new BCryptPasswordEncoder();
+    public PasswordEncoder passwordEncoder(CryptoService cryptoService) {
+        return new AesGcmPasswordEncoder(cryptoService);
+    }
+
+    @Bean
+    public CryptoService cryptoService(@Value("${app.security.crypto.aes-key}") String base64Key) {
+        return new CryptoService(base64Key);
+    }
+
+    private static String authorityFor(String role) {
+        if (role == null || role.isBlank()) {
+            throw new IllegalStateException("El usuario no tiene un rol configurado");
+        }
+        return role.startsWith("ROLE_") ? role : "ROLE_" + role;
     }
 }

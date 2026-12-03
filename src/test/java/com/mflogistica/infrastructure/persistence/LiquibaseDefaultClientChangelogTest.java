@@ -26,8 +26,9 @@ class LiquibaseDefaultClientChangelogTest {
                 "db/changelog/20261125-01-initial-schema.xml")
                 .getContentAsString(StandardCharsets.UTF_8);
 
-        assertEquals(2, changeLog.getChangeSets().size());
+        assertEquals(6, changeLog.getChangeSets().size());
         assertTrue(changelogContent.contains("20261125-01-initial-schema.xml"));
+        assertTrue(changelogContent.contains("20261202-01-reparto-schema.xml"));
         assertTrue(initialSchemaContent.contains("20261125-01-create-schema"));
         assertTrue(initialSchemaContent.contains("20261125-02-seed-initial-data"));
         assertTrue(initialSchemaContent.contains("tableName=\"users\""));
@@ -40,5 +41,23 @@ class LiquibaseDefaultClientChangelogTest {
         assertTrue(initialSchemaContent.contains("73025558Y"));
         assertTrue(initialSchemaContent.contains("SAÚL GUERRERO LÓPEZ"));
         assertTrue(initialSchemaContent.contains("Y8023499D"));
+    }
+
+    @Test
+    void shouldDefineRepartoSchemaAndStoreEvidenceInPostgres() throws Exception {
+        String repartoSchema = new ClassPathResource(
+                "db/changelog/20261202-01-reparto-schema.xml")
+                .getContentAsString(StandardCharsets.UTF_8);
+
+        assertTrue(repartoSchema.contains("20261202-01-extend-users-for-logistics"));
+        assertTrue(repartoSchema.contains("tableName=\"empresas\""));
+        assertTrue(repartoSchema.contains("tableName=\"tarifas_empresa\""));
+        assertTrue(repartoSchema.contains("tableName=\"cargas_diarias_admin\""));
+        assertTrue(repartoSchema.contains("tableName=\"registros_entrega_diaria\""));
+        assertTrue(repartoSchema.contains("tableName=\"solicitudes_paquete_extra\""));
+        assertTrue(repartoSchema.contains("name=\"foto\" type=\"bytea\""));
+        assertTrue(repartoSchema.contains("'A_PUERTA', 'PUDO', 'DOBLE_A'"));
+        assertTrue(repartoSchema.contains("tarifa_pago_conductor_a_puerta"));
+        assertTrue(repartoSchema.contains("tarifa_pago_andarin_a_puerta"));
     }
 }

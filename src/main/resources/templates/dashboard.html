@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/responsive.css}">
     <title>Facturación | MF Logística</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -44,31 +45,7 @@
 </head>
 <body class="bg-[#fdf9f4] text-[#242321]">
 <div id="dashboardLayout" class="min-h-screen lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
-    <aside id="dashboardSidebar"
-           class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-black/[.04] bg-[#f9f6f2] p-6 lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 lg:p-8">
-        <a th:href="@{/}" class="flex items-center gap-3">
-            <img th:src="@{/images/mf-logo-transparent.png}" src="/images/mf-logo-transparent.png" alt="MF"
-                 class="h-12 w-12 object-contain">
-            <b class="text-xl">MF ADMIN</b>
-        </a>
-        <nav class="mt-14 space-y-3 text-base text-[#555]">
-            <a th:href="@{/dashboard/facturas}"
-               class="flex items-center gap-4 rounded-lg bg-[#f1ede8] px-4 py-3 font-bold text-[#222]">
-                <span class="material-symbols-outlined">receipt_long</span>Facturas emitidas
-            </a>
-            <a th:href="@{/dashboard/datos-fiscales}"
-               class="flex items-center gap-4 rounded-lg px-4 py-3 font-bold hover:bg-[#f1ede8]">
-                <span class="material-symbols-outlined">account_balance</span>Datos fiscales
-            </a>
-            <a th:href="@{/dashboard/seguridad}" class="flex items-center gap-4 rounded-lg px-4 py-3 font-bold hover:bg-[#f1ede8]">
-                <span class="material-symbols-outlined">lock</span>Seguridad
-            </a>
-        </nav>
-        <div class="mt-auto flex items-center gap-3 rounded-xl bg-[#f1ede8] p-4 text-sm">
-            <span class="material-symbols-outlined grid h-10 w-10 place-items-center rounded-full bg-black text-white">person</span>
-            <span><b>Administración</b><br>fiscal@mflogistica.es</span>
-        </div>
-    </aside>
+    <aside th:replace="~{fragments/admin-sidebar :: adminSidebar('facturas', true)}"></aside>
     <button id="sidebarBackdrop" type="button" aria-label="Cerrar menú"
             class="fixed inset-0 z-30 hidden bg-black/30 lg:hidden"></button>
     <main>

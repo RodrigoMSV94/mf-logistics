@@ -102,6 +102,7 @@ APP_PORT=8080
 APP_ADMIN_USERNAME=mfadmin
 APP_ADMIN_PASSWORD=CAMBIA_POR_UNA_CLAVE_ADMIN_DE_16_CARACTERES
 APP_ADMIN_FULL_NAME=Nombre de la administradora
+APP_CRYPTO_AES_KEY=GENERAR_BASE64_ALEATORIO_DE_32_BYTES
 EOF
 ```
 
@@ -112,6 +113,8 @@ open -e .env
 ```
 
 La contraseña administrativa debe tener como minimo 16 caracteres.
+
+Genera un secreto AES-256 aleatorio con `openssl rand -base64 32`, reemplaza el marcador `APP_CRYPTO_AES_KEY` por el resultado y respáldalo en un gestor de contraseñas. Mantén el mismo valor al actualizar la aplicación; perderlo impide descifrar las contraseñas guardadas.
 
 8. Activa el permiso de ejecucion de los dos botones una sola vez:
 

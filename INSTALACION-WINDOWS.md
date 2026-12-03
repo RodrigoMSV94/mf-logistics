@@ -36,9 +36,18 @@ APP_PORT=8080
 APP_ADMIN_USERNAME=mfadmin
 APP_ADMIN_PASSWORD=CLAVE_ADMIN_MINIMO_16_CARACTERES
 APP_ADMIN_FULL_NAME=Nombre de la administradora
+APP_CRYPTO_AES_KEY=CONFIGURAR_SECRETO_BASE64_ALEATORIO_DE_32_BYTES
 ```
 
 La contraseña administrativa debe tener como minimo 16 caracteres.
+
+Antes de arrancar la primera vez, genera una clave AES-256 de 32 bytes en PowerShell:
+
+```powershell
+[Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+```
+
+Copia el resultado en `APP_CRYPTO_AES_KEY`. Conserva una copia segura y usa el mismo valor en futuras ejecuciones; cambiarla impedirá descifrar las contraseñas guardadas.
 
 8. Doble clic en `start-local.bat`.
 
