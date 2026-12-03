@@ -1,0 +1,21 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: mf_logistica_dev_postgres
+    environment:
+      POSTGRES_DB: mflogistica_dev
+      POSTGRES_USER: mflogistica_dev
+      POSTGRES_PASSWORD: ${LOCAL_POSTGRES_PASSWORD:?Set LOCAL_POSTGRES_PASSWORD in the local launcher}
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - mf_logistica_dev_postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  mf_logistica_dev_postgres:
+    name: mf_logistica_dev_postgres

@@ -75,6 +75,7 @@ Configurar al menos:
 - `APP_ADMIN_USERNAME`
 - `APP_ADMIN_PASSWORD` (mínimo 16 caracteres según el inicializador)
 - `APP_ADMIN_FULL_NAME`
+- `APP_CRYPTO_AES_KEY` (clave aleatoria de 32 bytes codificada en Base64; mantenerla estable y respaldada en un gestor de secretos)
 - `APP_LOCAL_DATA_RESET_ENABLED=false`
 
 La aplicación aplica Liquibase al arrancar y JPA crea/actualiza las entidades configuradas. En una base nueva se inicializa el catálogo fiscal y los datos de ejemplo definidos por la aplicación; comprobar el primer arranque y emitir/descargar una factura de prueba antes de usarla con clientes.

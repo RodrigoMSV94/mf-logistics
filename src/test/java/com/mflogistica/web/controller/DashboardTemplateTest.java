@@ -32,7 +32,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 
-@WebMvcTest(DashboardController.class)
+@WebMvcTest(value = DashboardController.class,
+        properties = "app.security.crypto.aes-key=MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=")
 @Import(SecurityConfig.class)
 class DashboardTemplateTest {
 
@@ -82,6 +83,9 @@ class DashboardTemplateTest {
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("id=\"sidebarToggle\"")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("account_balance")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Datos fiscales")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/admin/usuarios\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("href=\"/admin/ranking\"")))
+                .andExpect(content().string(org.hamcrest.Matchers.containsString("Seguridad")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString(">logout</span>")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("text-red-600")))
                 .andExpect(content().string(org.hamcrest.Matchers.containsString("Facturas emitidas")))

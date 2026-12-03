@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <link rel="stylesheet" th:href="@{/css/responsive.css}">
+    <title>Portal de reparto | MF Logística</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif }
+        .field { width: 100%; border-radius: .75rem; background: #f5f1ec; padding: .8rem 1rem; outline: none }
+        .field:focus { box-shadow: 0 0 0 2px #242321 }
+        #repartoLayout { transition: grid-template-columns 200ms ease }
+        @media (min-width: 1024px) {
+            #repartoLayout.sidebar-collapsed { grid-template-columns: 0 minmax(0, 1fr) }
+            #repartoLayout.sidebar-collapsed #repartoSidebar { visibility: hidden; overflow: hidden; padding: 0; border: 0 }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-[#fdf9f4] text-[#242321]">
+<div id="repartoLayout" class="min-h-screen lg:grid lg:grid-cols-[280px_minmax(0,1fr)]">
+    <aside th:replace="~{fragments/reparto-sidebar :: repartoSidebar(${view})}"></aside>
+    <button id="sidebarBackdrop" type="button" aria-label="Cerrar menú" class="fixed inset-0 z-30 hidden bg-black/30 lg:hidden"></button>
+    <main class="min-w-0">
+        <header class="flex h-16 items-center justify-between border-b border-black/[.04] bg-white px-4 sm:h-20 sm:px-8">
+            <div class="flex min-w-0 items-center gap-3 sm:gap-4">
+                <button id="sidebarToggle" type="button" aria-controls="repartoSidebar" aria-expanded="false"
+                        aria-label="Mostrar menú" title="Mostrar menú"
+                        class="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#f1ede8] focus:outline-none focus:ring-2 focus:ring-black">
+                    <span id="sidebarToggleIcon" class="material-symbols-outlined" aria-hidden="true">menu</span>
+                </button>
+                <span class="truncate font-extrabold">MF REPARTO</span>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span class="hidden max-w-36 truncate text-sm font-semibold sm:inline" th:text="${currentUsername}">usuario</span>
+                <form method="post" th:action="@{/logout}">
+                    <button class="grid h-11 w-11 place-items-center rounded-full bg-red-50 text-red-600"
+                            title="Cerrar sesión" aria-label="Cerrar sesión">
+                        <span class="material-symbols-outlined">logout</span>
+                    </button>
+                </form>
+            </div>
+        </header>
+        <div class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+            <div th:if="${success}" th:text="${success}" class="mb-5 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-green-800"></div>
+            <div th:if="${error}" th:text="${error}" class="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-red-800"></div>
+
+            <section th:if="${view == 'inicio'}">
+                <p class="text-sm font-bold uppercase tracking-wide text-[#ec5b88]">Acumulado personal</p>
+                <h1 class="mt-1 text-3xl font-extrabold">Mis ganancias</h1>
+                <div class="mt-6 grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
+                    <div>
+                        <p class="text-sm text-[#666]">Acumulado de <span th:text="${mes}">Mes actual</span></p>
+                        <p class="mt-2 text-4xl font-extrabold" th:text="${#numbers.formatDecimal(acumulado,1,'POINT',2,'COMMA') + ' €'}">0,00 €</p>
+                    </div>
+                    <form method="get" th:action="@{/reparto}" class="flex items-end gap-3">
+                        <label class="min-w-0 flex-1 text-sm font-bold sm:flex-none">Consultar mes
+                            <input type="month" name="mes" th:value="${mes}" class="field mt-2">
+                        </label>
+                        <button class="rounded-xl bg-black px-4 py-3 font-bold text-white">Consultar</button>
+                    </form>
+                </div>
+                <p class="mt-4 text-sm text-[#666]">Total calculado según las entregas registradas y las tarifas aplicadas.</p>
+                <a th:href="@{/reparto/entregas(mes=${mes})}" class="mt-6 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#f1ede8] px-5 py-3 font-bold">
+                    <span class="material-symbols-outlined">receipt_long</span>Ver detalle de entregas
+                </a>
+            </section>
+
+            <section th:if="${view == 'reporte'}">
+                <p class="text-sm font-bold uppercase tracking-wide text-[#ec5b88]">Operativa diaria</p>
+                <h1 class="mt-1 text-3xl font-extrabold">Reporte diario de entregas</h1>
+                <p class="mt-2 max-w-3xl text-sm leading-6 text-[#666]">Al final del día, informa lo que realmente entregaste y las incidencias. Las solicitudes de paquetes extra no rellenan este reporte.</p>
+                <form method="post" th:action="@{/reparto/entregas}" th:object="${entregaForm}" class="mt-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/[.04] sm:p-6">
+                    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                        <label class="text-sm font-bold">Fecha<input type="date" th:field="*{fecha}" required class="field mt-2"></label>
+                        <label class="text-sm font-bold">Empresa<select th:field="*{empresaId}" required class="field mt-2"><option value="">Selecciona empresa</option><option th:each="company : ${empresas}" th:value="${company.id}" th:text="${company.nombre}"></option></select></label>
+                        <label class="text-sm font-bold">A puerta<input type="number" min="0" th:field="*{cantidadAPuerta}" required class="field mt-2"></label>
+                        <label class="text-sm font-bold">PUDO<input type="number" min="0" th:field="*{cantidadPudo}" required class="field mt-2"></label>
+                        <label class="text-sm font-bold">Doble A<input type="number" min="0" th:field="*{cantidadDobleA}" required class="field mt-2"></label>
+                        <label class="text-sm font-bold">Incidencias / no entregados<input type="number" min="0" th:field="*{cantidadIncidencias}" required class="field mt-2"></label>
+                    </div>
+                    <button class="mt-5 w-full rounded-xl bg-black px-5 py-3.5 font-bold text-white sm:w-auto sm:min-w-64">Guardar reporte</button>
+                </form>
+            </section>
+
+            <section th:if="${view == 'solicitar'}">
+                <p class="text-sm font-bold uppercase tracking-wide text-[#ec5b88]">Paquete no escaneado</p>
+                <h1 class="mt-1 text-3xl font-extrabold">Solicitar paquete</h1>
+                <p class="mt-2 max-w-3xl text-sm leading-6 text-[#666]">Adjunta una foto legible de la etiqueta. Al enviar la solicitud aumenta el esperado, pero no lo entregado; eso se informa al final del día.</p>
+                <form method="post" enctype="multipart/form-data" th:action="@{/reparto/solicitudes-extra}" th:object="${solicitudForm}" class="mt-6 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/[.04] sm:p-6">
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <label class="text-sm font-bold">Fecha<input type="date" th:field="*{fecha}" required class="field mt-2"></label>
+                        <label class="text-sm font-bold">Empresa<select th:field="*{empresaId}" required class="field mt-2"><option value="">Selecciona empresa</option><option th:each="company : ${empresas}" th:value="${company.id}" th:text="${company.nombre}"></option></select></label>
+                        <label class="text-sm font-bold">Tipo de paquete<select th:field="*{tipoPaquete}" required class="field mt-2"><option value="">Selecciona tipo</option><option th:each="type : ${tipoPaquetes}" th:value="${type}" th:text="${type}"></option></select></label>
+                        <label class="text-sm font-bold">Foto (JPG, PNG o WebP)<input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required class="field mt-2"></label>
+                        <label class="text-sm font-bold sm:col-span-2">Observación (opcional)<textarea th:field="*{observacion}" maxlength="1000" rows="3" class="field mt-2"></textarea></label>
+                    </div>
+                    <button class="mt-5 w-full rounded-xl bg-[#ec5b88] px-5 py-3.5 font-bold text-white sm:w-auto sm:min-w-64">Enviar a aprobación</button>
+                </form>
+            </section>
+
+            <section th:if="${view == 'entregas'}">
+                <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+                    <div><p class="text-sm font-bold uppercase tracking-wide text-[#ec5b88]">Acumulado personal</p><h1 class="mt-1 text-3xl font-extrabold">Mis entregas</h1><p class="mt-2 text-sm text-[#666]" th:text="${mes}">Mes</p></div>
+                    <form method="get" th:action="@{/reparto/entregas}" class="flex items-end gap-3">
+                        <label class="min-w-0 flex-1 text-sm font-bold sm:flex-none">Mes<input type="month" name="mes" th:value="${mes}" class="field mt-2"></label>
+                        <button class="rounded-xl bg-[#f1ede8] px-4 py-3 font-bold">Consultar</button>
+                    </form>
+                </div>
+                <article class="mt-5 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/[.04]">
+                    <p class="text-sm text-[#666]">Acumulado del periodo</p>
+                    <p class="mt-1 text-3xl font-extrabold" th:text="${#numbers.formatDecimal(acumulado,1,'POINT',2,'COMMA') + ' €'}">0,00 €</p>
+                    <p class="mt-1 text-sm text-[#666]">Calculado con las tarifas congeladas de cada entrega.</p>
+                </article>
+                <div class="mt-5 overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/[.04]">
+                    <table class="w-full min-w-[700px] text-left text-sm">
+                        <thead class="bg-[#f5f1ec] text-xs uppercase text-[#666]"><tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Empresa</th><th class="px-4 py-3">A puerta</th><th class="px-4 py-3">PUDO</th><th class="px-4 py-3">Doble A</th><th class="px-4 py-3">Incidencias</th><th class="px-4 py-3 text-right">Pago aplicado</th></tr></thead>
+                        <tbody class="divide-y divide-black/[.06]">
+                        <tr th:each="row : ${entregas}">
+                            <td class="whitespace-nowrap px-4 py-3" th:text="${#temporals.format(row.fecha,'dd/MM/yyyy')}">Fecha</td><td class="px-4 py-3" th:text="${row.empresa.nombre}">Empresa</td><td class="px-4 py-3" th:text="${row.cantidadAPuerta}">0</td><td class="px-4 py-3" th:text="${row.cantidadPudo}">0</td><td class="px-4 py-3" th:text="${row.cantidadDobleA}">0</td><td class="px-4 py-3" th:text="${row.cantidadIncidencias}">0</td>
+                            <td class="whitespace-nowrap px-4 py-3 text-right font-bold" th:text="${#numbers.formatDecimal(row.tarifasPagoAplicadas.aPuerta * row.cantidadAPuerta + row.tarifasPagoAplicadas.pudo * row.cantidadPudo + row.tarifasPagoAplicadas.dobleA * row.cantidadDobleA,1,'POINT',2,'COMMA') + ' €'}">0 €</td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(entregas)}"><td colspan="7" class="p-5 text-center text-[#777]">No hay reportes en este mes.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section th:if="${view == 'solicitudes'}">
+                <p class="text-sm font-bold uppercase tracking-wide text-[#ec5b88]">Paquetes no escaneados</p>
+                <h1 class="mt-1 text-3xl font-extrabold">Historial de solicitudes</h1>
+                <div class="mt-6 overflow-x-auto rounded-2xl bg-white shadow-sm ring-1 ring-black/[.04]">
+                    <table class="w-full min-w-[600px] text-left text-sm">
+                        <thead class="bg-[#f5f1ec] text-xs uppercase text-[#666]"><tr><th class="px-4 py-3">Fecha</th><th class="px-4 py-3">Empresa</th><th class="px-4 py-3">Tipo</th><th class="px-4 py-3">Estado</th><th class="px-4 py-3">Observación</th></tr></thead>
+                        <tbody class="divide-y divide-black/[.06]">
+                        <tr th:each="request : ${solicitudes}"><td class="whitespace-nowrap px-4 py-3" th:text="${#temporals.format(request.fecha,'dd/MM/yyyy')}">Fecha</td><td class="px-4 py-3" th:text="${request.empresa.nombre}">Empresa</td><td class="px-4 py-3" th:text="${request.tipoPaquete}">A_PUERTA</td><td class="px-4 py-3 font-bold" th:text="${request.estado}">PENDIENTE</td><td class="px-4 py-3" th:text="${request.observacion}">-</td></tr>
+                        <tr th:if="${#lists.isEmpty(solicitudes)}"><td colspan="5" class="p-5 text-center text-[#777]">Sin solicitudes anteriores.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+<script>
+    const layout = document.getElementById('repartoLayout');
+    const sidebar = document.getElementById('repartoSidebar');
+    const toggle = document.getElementById('sidebarToggle');
+    const icon = document.getElementById('sidebarToggleIcon');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const desktop = window.matchMedia('(min-width: 1024px)');
+    function setExpanded(expanded) {
+        if (desktop.matches) {
+            layout.classList.toggle('sidebar-collapsed', !expanded);
+        } else {
+            sidebar.classList.toggle('translate-x-0', expanded);
+            backdrop.classList.toggle('hidden', !expanded);
+        }
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.setAttribute('aria-label', expanded ? 'Ocultar menú' : 'Mostrar menú');
+        icon.textContent = expanded ? 'menu_open' : 'menu';
+    }
+    function updateSidebar() {
+        setExpanded(desktop.matches && localStorage.getItem('mf-reparto-sidebar-expanded') === 'true');
+    }
+    toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') !== 'true';
+        localStorage.setItem('mf-reparto-sidebar-expanded', String(expanded));
+        setExpanded(expanded);
+    });
+    backdrop.addEventListener('click', () => setExpanded(false));
+    sidebar.querySelector('nav').addEventListener('click', () => {
+        if (!desktop.matches) setExpanded(false);
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !desktop.matches && toggle.getAttribute('aria-expanded') === 'true') {
+            setExpanded(false);
+            toggle.focus();
+        }
+    });
+    desktop.addEventListener('change', updateSidebar);
+    updateSidebar();
+</script>
+</body>
+</html>

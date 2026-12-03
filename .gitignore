@@ -52,6 +52,7 @@ application-local.yml
 application-*.local.yml
 application-*.example.yml
 !src/main/resources/application-local.example.yml
+.local-dev-secrets.json
 
 # Maven wrapper cache (keep wrapper scripts/jar if you add them)
 .mvn/wrapper/maven-wrapper.jar

@@ -1,0 +1,75 @@
+<aside th:fragment="adminSidebar(active, visible)" th:if="${visible}" id="dashboardSidebar"
+       class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-black/[.04] bg-[#f9f6f2] p-6 lg:sticky lg:top-0 lg:h-screen lg:w-auto lg:translate-x-0 lg:p-8">
+    <a th:href="@{/admin}" class="flex items-center gap-3">
+        <img th:src="@{/images/mf-logo-transparent.png}" alt="MF Logística" class="h-12 w-12 object-contain">
+        <b class="text-xl">MF ADMIN</b>
+    </a>
+    <nav class="mt-8 min-h-0 flex-1 space-y-1 overflow-y-auto text-sm text-[#555]" aria-label="Menú de administración">
+        <p class="px-3 pb-1 pt-2 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#777]">Operaciones</p>
+        <a th:href="@{/admin}"
+           th:attr="aria-current=${active == 'dashboard' ? 'page' : null}"
+           th:class="${active == 'dashboard' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">dashboard</span>Dashboard
+        </a>
+        <a th:href="@{/admin/usuarios}"
+           th:attr="aria-current=${active == 'usuarios' ? 'page' : null}"
+           th:class="${active == 'usuarios' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">group</span>Usuarios
+        </a>
+        <a th:href="@{/admin/empresas}"
+           th:attr="aria-current=${active == 'empresas' ? 'page' : null}"
+           th:class="${active == 'empresas' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">business</span>Empresas
+        </a>
+        <a th:href="@{/admin/tarifas}"
+           th:attr="aria-current=${active == 'tarifas' ? 'page' : null}"
+           th:class="${active == 'tarifas' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">sell</span>Tarifas
+        </a>
+        <a th:href="@{/admin/cargas}"
+           th:attr="aria-current=${active == 'cargas' ? 'page' : null}"
+           th:class="${active == 'cargas' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">inventory_2</span>Cargas diarias
+        </a>
+        <a th:href="@{/admin/solicitudes}"
+           th:attr="aria-current=${active == 'solicitudes' ? 'page' : null}"
+           th:class="${active == 'solicitudes' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">add_box</span>Solicitudes extra
+        </a>
+        <a th:href="@{/admin/cuadre}"
+           th:attr="aria-current=${active == 'cuadre' ? 'page' : null}"
+           th:class="${active == 'cuadre' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">fact_check</span>Cuadre diario
+        </a>
+        <p class="px-3 pb-1 pt-5 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#777]">Análisis</p>
+        <a th:href="@{/admin/rentabilidad}"
+           th:attr="aria-current=${active == 'rentabilidad' ? 'page' : null}"
+           th:class="${active == 'rentabilidad' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">monitoring</span>Rentabilidad
+        </a>
+        <a th:href="@{/admin/ranking}"
+           th:attr="aria-current=${active == 'ranking' ? 'page' : null}"
+           th:class="${active == 'ranking' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">leaderboard</span>Ranking
+        </a>
+        <p class="px-3 pb-1 pt-5 text-[10px] font-extrabold uppercase tracking-[.14em] text-[#777]">Administración</p>
+        <a th:href="@{/dashboard/facturas}"
+           th:attr="aria-current=${active == 'facturas' ? 'page' : null}"
+           th:class="${active == 'facturas' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">receipt_long</span>Facturas emitidas
+        </a>
+        <a th:href="@{/dashboard/datos-fiscales}"
+           th:attr="aria-current=${active == 'datos-fiscales' ? 'page' : null}"
+           th:class="${active == 'datos-fiscales' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">account_balance</span>Datos fiscales
+        </a>
+        <a th:href="@{/dashboard/seguridad}"
+           th:attr="aria-current=${active == 'seguridad' ? 'page' : null}"
+           th:class="${active == 'seguridad' ? 'flex items-center gap-3 rounded-lg bg-[#f1ede8] px-3 py-2.5 font-bold text-[#222]' : 'flex items-center gap-3 rounded-lg px-3 py-2.5 font-bold hover:bg-[#f1ede8]'}">
+            <span class="material-symbols-outlined">lock</span>Seguridad
+        </a>
+    </nav>
+    <div class="mt-4 rounded-xl bg-[#f1ede8] p-4 text-sm">
+        <b th:text="${currentUsername}">Usuario</b>
+    </div>
+</aside>

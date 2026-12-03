@@ -33,7 +33,7 @@ public class AuthService {
                 username,
                 passwordEncoder.encode(rawPassword),
                 fullName,
-                "ROLE_ADMIN"
+                "ADMIN"
         );
 
         userRepositoryPort.save(admin);
@@ -56,7 +56,12 @@ public class AuthService {
                 user.username(),
                 passwordEncoder.encode(newPassword),
                 user.fullName(),
-                user.role()
+                user.role(),
+                user.firstNames(),
+                user.surnames(),
+                user.documentType(),
+                user.documentNumber(),
+                user.status()
         );
         userRepositoryPort.save(updatedUser);
         LOGGER.info("Password changed for account '{}'", user.username());

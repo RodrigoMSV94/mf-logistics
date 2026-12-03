@@ -25,7 +25,8 @@ public class AuthController {
     }
 
     @GetMapping("/dashboard/seguridad")
-    public String securitySettings() {
+    public String securitySettings(Model model) {
+        model.addAttribute("securityAction", "/dashboard/seguridad");
         return "security-settings";
     }
 
@@ -37,11 +38,13 @@ public class AuthController {
                                  HttpServletRequest request,
                                  Model model) {
         if (!newPassword.equals(confirmPassword)) {
+            model.addAttribute("securityAction", "/dashboard/seguridad");
             model.addAttribute("error", "La nueva contraseña y su confirmación no coinciden.");
             return "security-settings";
         }
 
         if (!authService.changePassword(authentication.getName(), currentPassword, newPassword)) {
+            model.addAttribute("securityAction", "/dashboard/seguridad");
             model.addAttribute("error",
                     "No se pudo cambiar la contraseña. Comprueba la contraseña actual y que la nueva tenga al menos 16 caracteres.");
             return "security-settings";
